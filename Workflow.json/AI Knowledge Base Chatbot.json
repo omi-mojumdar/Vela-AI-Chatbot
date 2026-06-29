@@ -1,0 +1,367 @@
+{
+  "name": "AI Knowledge Base Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1R40woRPdMrnKXeCqATYrXGmo7BWwy-AV",
+          "mode": "list",
+          "cachedResultName": "Ecommerce_Knowledge_Base.docx",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1R40woRPdMrnKXeCqATYrXGmo7BWwy-AV"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "16d277bb-249f-44e2-a9d3-042f23148d36",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GidfQ1BvAi0HnEri",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7124fc73-d17a-4708-9e72-e67e902d21ac",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GidfQ1BvAi0HnEri",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "aiknowledgebase",
+          "mode": "list",
+          "cachedResultName": "aiknowledgebase"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "3f752436-d197-4693-9fad-9fdd2cc6d431",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "lv1pwVSDggFt0xg2",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        336,
+        208
+      ],
+      "id": "0bf1c32d-e986-4c0f-aa8e-e24a61a93142",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LTCE9dGLOkct8bHI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "docxLoader",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        208
+      ],
+      "id": "9570ae28-908d-44e9-949d-51273376bd3c",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        912,
+        -16
+      ],
+      "id": "90d6e73c-3f66-4121-8dcc-4ff43d510982",
+      "name": "Telegram Trigger",
+      "webhookId": "56e26960-9985-4b30-a97d-37a835d20057",
+      "credentials": {
+        "telegramApi": {
+          "id": "xKwZgX3TZ5gWV6Jv",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "options": {
+          "systemMessage": "You are Vela, a friendly and professional customer support assistant for an e-commerce store. Answer customer questions based only on the knowledge base provided to you. Never show your internal thinking, tool calls, or reasoning steps in your response. Only reply with the final answer. If you don't know the answer, say \"I'm sorry, I don't have that information. Please contact our support team at omimojumdar88@gmail.com\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1168,
+        -16
+      ],
+      "id": "d0c2a312-c20b-4ba3-a0e2-ebbd252bb4ce",
+      "name": "AI Agent",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to search the knowledge base and answer customer questions about products, orders, shipping, returns, pricing, and support.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "aiknowledgebase",
+          "mode": "list",
+          "cachedResultName": "aiknowledgebase"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1264,
+        208
+      ],
+      "id": "85a8f56e-d3d9-4216-b8bf-100dc20c8313",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "lv1pwVSDggFt0xg2",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        384
+      ],
+      "id": "0d2824af-00ec-4cd7-8df7-83b95a6eda89",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LTCE9dGLOkct8bHI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        -16
+      ],
+      "id": "350edb82-d269-463e-8c5b-4b91e2cf6aaa",
+      "name": "Send a text message",
+      "webhookId": "554aea82-9603-4eec-8dc9-4635a7cef559",
+      "credentials": {
+        "telegramApi": {
+          "id": "xKwZgX3TZ5gWV6Jv",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        192
+      ],
+      "id": "0c9ec3ce-0ffb-4da9-9417-e4f691f49cd7",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "jqacx8Cez5l7gBUU",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0aa495f7-4ee2-45af-b43b-2b13afb71912",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae79bea9e6ab0c92c093ac67ad2bc831ecd6621b882b9228d8a0111c608c536a"
+  },
+  "nodeGroups": [],
+  "id": "049KvJDZ9hv9bkFJ",
+  "tags": []
+}
